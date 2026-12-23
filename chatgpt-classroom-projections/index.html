@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spring 2027 ChatGPT premium credit projection</title>
+<meta name="claude:search" content="Interactive cost projection for additional ChatGPT premium credits requested by instructors at Indiana University, January to May 2027. Choose monthly amounts, a request estimate, usage and student overlap, exclude courses, see classes and enrollments by campus, school, department and course, and optimize amounts to available funding, and change or phase out central credits for faculty, staff and students. One-screen dashboard with settings on the left. IU Rivet style, crimson and white.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="rivet.min.css">
+<style>
+/* Page-specific classes only (sp-). Rivet classes are used as shipped. */
+:root{color-scheme:light;--high:var(--rvt-color-crimson-500,#990000);--med:var(--rvt-color-crimson-300,#f23a3f);--low:var(--rvt-color-orange-200,#ffa690);--stu:var(--rvt-color-blue-500,#006298);--rule:var(--rvt-color-black-100,#e2e7e9);--soft:var(--rvt-color-black-400,#4c5a69)}
+.sp-pad{padding-left:1.5rem;padding-right:1.5rem;width:100%;max-width:90rem;margin-left:auto;margin-right:auto}
+.sp-band{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;padding-top:.85rem;padding-bottom:.85rem}
+.sp-head{flex:none;width:18.25rem;white-space:nowrap}
+.sp-band h1,.sp-band h2{font-size:.8125rem;line-height:1.3;margin:0;font-weight:500;color:inherit}
+.sp-big{font-size:2.375rem;line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.sp-prog{flex:1 1 7.5rem;font-size:.875rem;line-height:1.35}
+.sp-gauge{position:relative;height:12px;background:rgba(255,255,255,.28);border-radius:4px;margin-bottom:.4rem}
+.sp-gauge i{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:4px}
+.sp-kpis{display:flex;gap:1.25rem;margin:0}
+.sp-kpis dt{font-size:.8125rem;line-height:1.3}
+.sp-kpis dd{margin:0;font-size:1.25rem;font-weight:700;line-height:1.3}
+.sp-target{display:flex;gap:.5rem;align-items:end;flex:none}
+.sp-target .rvt-input-group{width:8.5rem;color:#243142}
+.sp-target label{color:#fff}
+.sp-body{display:grid;grid-template-columns:minmax(0,20.5rem) minmax(0,1fr);gap:1.5rem;padding-top:1rem;padding-bottom:1rem}
+.sp-set{border:0;padding:0 0 .9rem;margin:0 0 .9rem;border-bottom:1px solid var(--rule)}
+.sp-set:last-child{border-bottom:0;margin-bottom:0}
+.sp-set h2,.sp-set legend{font-size:1rem;font-weight:700;line-height:1.35;margin:0 0 .35rem;padding:0}
+.sp-opt{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:2rem}
+.sp-opt[hidden]{display:none}
+.sp-opt span{color:var(--soft);font-size:.875rem;white-space:nowrap}
+.sp-help{color:var(--soft);font-size:.875rem;line-height:1.4;margin:0 0 .35rem}
+.sp-acc{display:block;font-size:1rem;font-weight:700;line-height:1.3}
+.sp-cur{display:block;font-size:.875rem;line-height:1.35;color:var(--soft)}
+#reset{margin-top:1rem}
+.sp-desc{font-size:.8125rem;margin-bottom:.5rem}
+.sp-row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.sp-inline{display:flex;flex-wrap:wrap;gap:0 .6rem;margin:0;padding:0;list-style:none}
+.sp-range{width:100%;accent-color:#990000;height:1.75rem;margin:0;cursor:pointer;display:block}
+.sp-range:focus-visible,.sp-open:focus-visible{outline:2px solid #006298;outline-offset:2px}
+.sp-out{list-style:none;margin:0 0 .5rem;padding:0;font-size:.875rem}
+.sp-out li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.15rem 0}
+.sp-over{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem}
+.sp-over h3,.sp-h3{font-size:1rem;font-weight:700;margin:0 0 .25rem;line-height:1.35}
+.sp-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;height:200px;align-items:end;border-bottom:1px solid #75838f}
+.sp-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px;min-height:0}
+.sp-col b{font-size:.8125rem;text-align:center;padding-bottom:2px;font-weight:700;line-height:1.3}
+.sp-col span{display:block;flex:none}
+.sp-xl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;text-align:center;font-size:.8125rem;padding:2px 0 .6rem}
+.sp-thirteen{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+.sp-right .sp-thirteen.sp-cols{height:104px;flex:none}
+.sp-thirteen b{font-size:.6875rem;white-space:nowrap}
+.sp-xl.sp-thirteen{font-size:.6875rem;padding-bottom:.4rem}
+.sp-open-fill{background:repeating-linear-gradient(135deg,#990000 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px #990000}
+.sp-alert{font-size:.8125rem;line-height:1.35;padding:.4rem .65rem;margin:0 0 .4rem;border-left:4px solid #056e41;background:#f9f9f0}
+.sp-alert.bad{border-color:#990000;background:#fff7f8}
+.sp-end label{font-size:.875rem;white-space:nowrap}
+.sp-end{margin-bottom:.75rem}
+.sp-end select{width:9.25rem;flex:none}
+.sp-note{font-size:.875rem;line-height:1.4;font-weight:700;margin:.35rem 0 0}
+.sp-find{font-size:1.125rem;line-height:1.35;font-weight:700;margin:0 0 .35rem}
+.sp-cen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.75rem}
+.sp-cen>div{display:flex;flex-direction:column;min-height:0}
+.sp-nine{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.sp-cen .sp-cols{height:112px;flex:none}
+.sp-cen .sp-col b{font-size:.6875rem}
+.sp-cen .sp-xl{font-size:.75rem}
+.sp-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.sp-in label{font-size:.8125rem}
+.sp-in input{min-width:0;padding-left:.5rem;padding-right:.25rem}
+.sp-in .rvt-input-group__text{padding-left:.5rem;padding-right:.5rem}
+.sp-neg{color:#990000;font-weight:700}
+.sp-key{display:flex;flex-wrap:wrap;gap:0 1rem;font-size:.8125rem;margin:0 0 .5rem;padding:0;list-style:none}
+.sp-key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sp-bar{height:38px;font-size:.8125rem;line-height:1.35}
+.sp-bar div{display:flex;justify-content:space-between;gap:1rem}
+.sp-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sp-bar p{display:flex;gap:2px;height:10px;margin:.15rem 0 0}
+.sp-bar p i{display:block;height:100%}
+.sp-bar p i:last-child{border-radius:0 4px 4px 0}
+.sp-filters{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:end;margin-bottom:.5rem}
+.sp-filters>div{flex:1 1 9rem;min-width:0}
+.sp-data{font-size:.8125rem;width:100%}
+.sp-data .n{text-align:right;white-space:nowrap}
+.sp-data .g{border-left:1px solid var(--rule)}
+.sp-data tr.l1 th{padding-left:1.25rem}
+.sp-data tr.l2 th{padding-left:2rem}
+.sp-data tr.l3 th{padding-left:3.5rem;font-weight:400}
+.sp-data tr.l0 th,.sp-data tr.l0 td{background:#f8f9fa}
+.sp-data tr.off td,.sp-data tr.off th{background:#f8f9fa;color:#4c5a69}
+.sp-now td,.sp-now th{background:#edfafd}
+.sp-open{background:none;border:0;padding:0;cursor:pointer;color:#006298;text-align:left;font-weight:700;display:flex;gap:.4rem;align-items:center;min-height:1.5rem}
+.sp-open::before{content:"+";width:1ch;flex:none}
+.sp-open[aria-expanded=true]::before{content:"\2212"}
+.sp-wide{min-width:13.5rem}
+.sp-tip{position:fixed;z-index:50;background:#243142;color:#fff;font-size:.8125rem;padding:.5rem .75rem;border-radius:.25rem;pointer-events:none;max-width:16rem;line-height:1.4}
+.sp-scroll{overflow:auto}
+.sp-settings,.sp-scroll,.sp-pane{position:relative}
+.sp-band{border-radius:.5rem;padding:.5rem 1.25rem .6rem;margin-bottom:.5rem}
+.sp-band+.sp-dash{margin-top:.25rem}
+.sp-target label{margin-bottom:.15rem}
+.sp-more{display:none}
+.sp-sort{background:none;border:0;padding:0;margin:0;color:inherit;font-weight:700;cursor:pointer;position:relative;text-align:inherit}
+.sp-sort:hover{text-decoration:underline}
+.sp-sort:focus-visible{outline:2px solid #006298;outline-offset:2px}
+th[aria-sort] .sp-sort{color:#990000}
+th[aria-sort] .sp-sort::after{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.5rem;padding-left:1px;content:"\25BC"}
+th[aria-sort=ascending] .sp-sort::after{content:"\25B2"}
+/* Wide enough for two columns: settings run from the header to the bottom of the window and scroll on their own; the dashboard stays put. */
+@media(min-width:760px) and (min-height:520px){
+ body.sp-shell{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ .sp-shell>header{flex:none}
+ .sp-body{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto;padding-top:0;padding-bottom:0;row-gap:0}
+ .sp-side{grid-row:1/3;position:relative;min-height:0}
+ .sp-settings{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:1rem 1rem 2rem 0;scrollbar-gutter:stable}
+ .sp-more:not([hidden]){display:flex;position:absolute;left:0;right:0;bottom:0;height:6.5rem;align-items:flex-end;justify-content:center;padding-bottom:.6rem;pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 68%);font-size:.875rem;font-weight:700;color:#4c5a69}
+ .sp-more span::after{content:"\2193";padding-left:.4rem}
+ .sp-main{min-height:0;display:flex;flex-direction:column;padding-top:1rem}
+ .sp-band{flex:none}
+ .sp-dash{flex:1;min-height:0;max-height:46rem;display:flex;flex-direction:column}
+ .sp-tabs{flex:1;min-height:0;display:flex;flex-direction:column}
+ .sp-tabs>.rvt-tabs__tablist{flex:none}
+ .sp-pane{flex:1;min-height:0;overflow:auto}
+ .sp-fill{height:100%;display:flex;flex-direction:column;min-height:0}
+ .sp-fill>.sp-scroll{flex:1;min-height:0;overscroll-behavior:contain}
+ .sp-over{height:100%;grid-template-rows:minmax(0,1fr)}
+ .sp-left{display:flex;flex-direction:column;min-height:0}
+ .sp-left .sp-cols{flex:1;height:auto;min-height:78px}
+ .sp-right{min-height:0;display:flex;flex-direction:column}
+ .sp-right #sbars{flex:1;min-height:0;overflow:hidden}
+ .sp-scroll thead{position:sticky;top:0;z-index:2;background:#f8f9fa}
+}
+@media(min-width:760px) and (max-width:1050px){.sp-body{grid-template-columns:minmax(0,17rem) minmax(0,1fr);column-gap:1rem}.sp-over{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}.sp-left .sp-cols{flex:none;height:150px}}
+@media(min-width:760px) and (max-height:760px){.sp-body>footer{display:none}.sp-main{padding-bottom:1rem}}
+@media(min-width:1100px){.sp-band{flex-wrap:nowrap}.sp-kpis{flex:none}}
+@media(max-width:1320px){.sp-kpis{display:none}}
+@media(max-width:1050px){.sp-xtra{display:none}.sp-cen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:759px){.sp-body,.sp-over{grid-template-columns:minmax(0,1fr)}.sp-kpis{display:flex;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="sp-shell">
+<header class="rvt-header-wrapper">
+  <a class="rvt-header-wrapper__skip-link" href="#main-content">Skip to main content</a>
+  <div class="rvt-header-global">
+    <div class="sp-pad">
+      <div class="rvt-header-global__inner">
+        <div class="rvt-header-global__logo-slot">
+          <a class="rvt-lockup" href="#main-content">
+            <div class="rvt-lockup__tab">
+              <svg xmlns="http://www.w3.org/2000/svg" class="rvt-lockup__trident" viewBox="0 0 28 34">
+                <path d="M-3.34344e-05 4.70897H8.83308V7.174H7.1897V21.1426H10.6134V2.72321H8.83308V0.121224H18.214V2.65476H16.2283V21.1426H19.7889V7.174H18.214V4.64047H27.0471V7.174H25.0614V23.6761L21.7746 26.8944H16.2967V30.455H18.214V33.8787H8.76463V30.592H10.6819V26.8259H5.20403L1.91726 23.6077V7.174H-3.34344e-05V4.70897Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <div class="rvt-lockup__body">
+              <span class="rvt-lockup__title">ChatGPT premium credit projection</span>
+              <span class="rvt-lockup__subtitle">Spring 2027, eleventh draft</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="sp-pad sp-body">
+  <div class="sp-side">
+    <section class="sp-settings" id="settings" aria-label="Settings" tabindex="0">
+      <div class="rvt-accordion" data-rvt-accordion="settings">
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set0"><span class="rvt-accordion__toggle-text"><span class="sp-acc">Central credits for all users</span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set0" data-rvt-accordion-panel-init><div>
+        <p class="sp-help sp-desc">Sets the monthly premium credits every IU user gets, now $40 each, and when they end. This changes when the $1 million runs out. Money left over goes to classrooms, and unspent classroom money can come back here.</p>
+        <div class="sp-row"><b class="rvt-text-medium" id="fs-l">Faculty and staff</b><b id="fs-v"></b></div>
+        <input class="sp-range" type="range" id="fs" min="0" max="60" step="5" aria-labelledby="fs-l">
+        <div class="sp-row sp-end" style="gap:.5rem"><label for="fsEnd">Phase out after</label><select class="rvt-select" id="fsEnd"><option value="1">Jan. 31</option><option value="2">Feb. 28</option><option value="3">March 31</option><option value="4">April 30</option><option value="5">May 31</option><option value="6">June 30</option><option value="7">July 31</option><option value="8">Aug. 31</option><option value="9">Sept. 30</option></select></div>
+        <div class="sp-row"><b class="rvt-text-medium" id="st-l">Students</b><b id="st-v"></b></div>
+        <input class="sp-range" type="range" id="st" min="0" max="60" step="5" aria-labelledby="st-l">
+        <div class="sp-row sp-end" style="gap:.5rem"><label for="stEnd">Phase out after</label><select class="rvt-select" id="stEnd"><option value="1">Jan. 31</option><option value="2">Feb. 28</option><option value="3">March 31</option><option value="4">April 30</option><option value="5">May 31</option><option value="6">June 30</option><option value="7">July 31</option><option value="8">Aug. 31</option><option value="9">Sept. 30</option></select></div>
+        <div class="sp-row rvt-m-top-xs"><span id="makeup-l">Make up lost credits in approved classes</span><button type="button" class="rvt-switch rvt-switch--small" data-rvt-switch="makeup" data-rvt-switch-on id="makeup" role="switch" aria-labelledby="makeup-l"><span class="rvt-switch__on">On</span><span class="rvt-switch__off">Off</span></button></div>
+        <p class="sp-help" id="makeup-h"></p>
+        <div class="sp-row rvt-m-top-xs"><span id="give-l">Use unspent classroom money here</span><button type="button" class="rvt-switch rvt-switch--small" data-rvt-switch="give" data-rvt-switch-on id="give" role="switch" aria-labelledby="give-l"><span class="rvt-switch__on">On</span><span class="rvt-switch__off">Off</span></button></div>
+        <p class="sp-help" id="give-h"></p>
+        <p class="sp-note" id="cen-note"></p>
+        </div></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set1"><span class="rvt-accordion__toggle-text"><span class="sp-acc">Classroom credits: monthly amount per student</span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set1" data-rvt-accordion-panel-init><fieldset class="rvt-fieldset"><legend class="rvt-sr-only">Classroom credits: monthly amount per student</legend>
+        <p class="sp-help sp-desc">Sets the low, medium and high amounts of additional premium credits that instructors can request for students, beginning in January 2027.</p>
+        <div class="sp-opt"><span>Low / Medium / High</span><span>Projected spend</span></div>
+        <div id="plans"></div>
+        </fieldset></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set2"><span class="rvt-accordion__toggle-text"><span class="sp-acc">Classroom credits: how many instructors ask</span><span class="sp-cur" id="cur-est"></span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set2"><fieldset class="rvt-fieldset"><legend class="rvt-sr-only">Classroom credits: how many instructors ask</legend>
+        <p class="sp-help sp-desc">Sets how likely instructors are to request credits for their classes. A higher estimate means more approved students and more classroom spend.</p>
+        <div id="ests"></div>
+        </fieldset></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set3"><span class="rvt-accordion__toggle-text"><span class="sp-acc" id="usage-l">Classroom credits: average usage</span><span class="sp-cur" id="usage-v"></span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set3"><div>
+        <p class="sp-help sp-desc">Sets how much of their additional credits approved students use on average. Unused credits cost nothing, so lower usage means lower classroom spend.</p>
+        <input class="sp-range" type="range" id="usage" min="10" max="100" step="5" aria-labelledby="usage-l">
+        </div></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set4"><span class="rvt-accordion__toggle-text"><span class="sp-acc">Classroom credits: students in several classes</span><span class="sp-cur" id="cur-multi"></span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set4"><div>
+        <p class="sp-help sp-desc">Sets whether a student in more than one approved class gets one increase or several, and how often that happens. This changes classroom spend and the number of students approved.</p>
+        <div class="sp-row"><span id="multi-l">Allow several increases</span><button type="button" class="rvt-switch rvt-switch--small" data-rvt-switch="multi" id="multi" role="switch" aria-labelledby="multi-l"><span class="rvt-switch__on">On</span><span class="rvt-switch__off">Off</span></button></div>
+        <p class="sp-help" id="multi-h"></p>
+        <fieldset class="rvt-fieldset"><legend class="rvt-sr-only">How common shared students are</legend><p class="sp-help rvt-m-bottom-none">How common is it?</p><ul class="sp-inline" id="overs"></ul></fieldset>
+        <p class="sp-help" id="two"></p>
+        </div></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set5"><span class="rvt-accordion__toggle-text"><span class="sp-acc">Classroom credits: excluded courses</span><span class="sp-cur" id="cur-out"></span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set5"><div>
+        <p class="sp-help sp-desc">Lists courses that will not be allowed to request credits. Their students and cost are left out of classroom spend.</p>
+        <ul class="sp-out" id="outlist"></ul>
+        <button type="button" class="rvt-button rvt-button--secondary rvt-button--small" id="pick">Choose courses</button>
+        </div></div>
+        <h2 class="rvt-accordion__summary"><button class="rvt-accordion__toggle" type="button" data-rvt-accordion-trigger="set6"><span class="rvt-accordion__toggle-text"><span class="sp-acc" id="offset-l">Classroom credits: need met by no-cost tools</span><span class="sp-cur" id="offset-v"></span></span><div class="rvt-accordion__toggle-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><g fill="currentColor"><path class="rvt-accordion__icon-bar" d="M8,15a1,1,0,0,1-1-1V2A1,1,0,0,1,9,2V14A1,1,0,0,1,8,15Z"/><path d="M14,9H2A1,1,0,0,1,2,7H14a1,1,0,0,1,0,2Z"/></g></svg></div></button></h2>
+        <div class="rvt-accordion__panel" data-rvt-accordion-panel="set6"><div>
+        <p class="sp-help sp-desc">Sets how much of the classroom need Gemini, Copilot, REALLMS or Kiro can cover instead. A higher share lowers classroom spend.</p>
+        <input class="sp-range" type="range" id="offset" min="0" max="90" step="5" aria-labelledby="offset-l">
+        </div></div>
+      </div>
+      <button type="button" class="rvt-button rvt-button--plain rvt-button--small" id="reset">Reset all settings</button>
+    </section>
+    <div class="sp-more" id="more" aria-hidden="true" hidden><span>Scroll to see more</span></div>
+  </div>
+  <main id="main-content" class="sp-main">
+    <div class="rvt-bg-blue rvt-color-white sp-band">
+      <div class="sp-head">
+        <h1>Central credit spend through September 2027</h1>
+        <div class="sp-big" id="c-big" aria-live="polite">&nbsp;</div>
+      </div>
+      <div class="sp-prog">
+        <div class="sp-gauge" role="img" id="c-gauge" aria-label="Spent and projected"><i id="c-fill2" style="width:0;opacity:.6"></i><i id="c-fill1" style="width:0"></i></div>
+        <div id="c-gap"></div>
+      </div>
+      <dl class="sp-kpis">
+        <div><dt>Spent so far</dt><dd id="c-spent"></dd></div>
+        <div><dt>Left today</dt><dd id="c-left"></dd></div>
+        <div><dt id="c-moved-l">From classrooms</dt><dd id="c-moved"></dd></div>
+      </dl>
+      <div class="sp-target">
+        <div>
+          <label class="rvt-label" for="total">Central funding</label>
+          <div class="rvt-input-group"><div class="rvt-input-group__prepend"><div class="rvt-input-group__text">$</div></div><input class="rvt-text-input rvt-input-group__input" type="text" inputmode="numeric" id="total"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rvt-bg-crimson rvt-color-white sp-band">
+      <div class="sp-head">
+        <h2>Classroom credit spend, Jan to May 2027</h2>
+        <div class="sp-big" id="big" aria-live="polite">&nbsp;</div>
+      </div>
+      <div class="sp-prog">
+        <div class="sp-gauge" role="img" id="gauge" aria-label="Share of target"><i id="gaugefill" style="width:0"></i></div>
+        <div id="gap">Loading enrollment data</div>
+      </div>
+      <dl class="sp-kpis">
+        <div><dt>Students approved</dt><dd id="k-uni"></dd></div>
+        <div><dt id="k-free-l">Moved</dt><dd id="k-free"></dd></div>
+      </dl>
+      <div class="sp-target">
+        <div>
+          <label class="rvt-label" for="target">Classroom funding</label>
+          <div class="rvt-input-group"><div class="rvt-input-group__prepend"><div class="rvt-input-group__text">$</div></div><input class="rvt-text-input rvt-input-group__input" type="text" inputmode="numeric" id="target" value="800,000"></div>
+        </div>
+        <button type="button" class="rvt-button rvt-button--secondary" id="opt">Optimize amounts</button>
+      </div>
+    </div>
+    <section class="sp-dash" aria-label="Dashboard">
+      <div class="rvt-tabs sp-tabs" data-rvt-tabs="results">
+        <div class="rvt-tabs__tablist" aria-label="Projection results" data-rvt-tablist>
+          <button class="rvt-tabs__tab" data-rvt-tab="central">Central credits</button>
+          <button class="rvt-tabs__tab" data-rvt-tab="overview">Classroom credits</button>
+          <button class="rvt-tabs__tab" data-rvt-tab="schools">Schools</button>
+          <button class="rvt-tabs__tab" data-rvt-tab="courses">Courses</button>
+          <button class="rvt-tabs__tab" data-rvt-tab="groups">Course groups</button>
+          <button class="rvt-tabs__tab" data-rvt-tab="about">About</button>
+        </div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="central"><div class="sp-cen">
+          <div>
+            <div class="sp-scroll" style="flex:none"><table class="rvt-table-compact sp-data" id="t-cen"></table></div>
+          </div>
+          <div class="sp-right">
+            <div id="ov-note"></div>
+            <h3 class="sp-h3">Spend by month</h3>
+            <ul class="sp-key"><li><i style="background:#75838f"></i>Spent</li><li><i style="background:var(--stu)"></i>Projected</li><li id="ov-openkey"><i class="sp-open-fill"></i>Projected, no money left</li></ul>
+            <div class="sp-cols sp-thirteen" id="ov-cen"></div>
+            <div class="sp-xl sp-thirteen" id="ov-x"></div>
+            <div class="sp-in">
+              <div><label class="rvt-label" for="spent">Spent since Sept. 1</label><div class="rvt-input-group"><div class="rvt-input-group__prepend"><div class="rvt-input-group__text">$</div></div><input class="rvt-text-input rvt-input-group__input" type="text" inputmode="numeric" id="spent"></div></div>
+              <div><label class="rvt-label" for="asOf">As of</label><input class="rvt-text-input" type="date" id="asOf" min="2026-09-01" max="2026-12-31"></div>
+            </div>
+            <div class="sp-row rvt-m-top-xs"><b class="sp-h3" id="jan-l">January increase, first 30 days</b><b id="jan-v"></b></div>
+            <input class="sp-range" type="range" id="jan" min="0" max="100" step="5" aria-labelledby="jan-l">
+          </div>
+        </div></div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="overview"><div class="sp-over">
+          <div class="sp-left">
+            <h3>Spend by month</h3>
+            <ul class="sp-key" id="mkey"></ul>
+            <div class="sp-cols" id="months"></div>
+            <div class="sp-xl"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span></div>
+            <h3>Classes and students by likelihood</h3>
+            <table class="rvt-table-compact sp-data" id="t-lik"></table>
+          </div>
+          <div class="sp-right">
+            <h3>Spend by school</h3>
+            <ul class="sp-key" id="skey"></ul>
+            <div id="sbars"></div>
+          </div>
+        </div></div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="schools"><div class="sp-fill">
+          <div class="sp-filters">
+            <div><label class="rvt-label" for="cat">Show categories</label><select class="rvt-select" id="cat"><option value="lik">Likelihood of a request</option><option value="tier">Extra credit level</option><option value="code">Coding course</option></select></div>
+            <div style="flex:none"><button type="button" class="rvt-button rvt-button--secondary" id="collapse">Collapse all</button></div>
+          </div>
+          <p class="sp-help">Open a campus to see its schools, then departments, then courses. Select a heading to sort. A student in two classes counts twice.</p>
+          <div class="sp-scroll" role="region" tabindex="0" id="sch-box" aria-label="Breakdown by campus, school, department and course"><table class="rvt-table-compact sp-data" id="t-sch"></table></div>
+        </div></div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="courses"><div class="sp-fill">
+          <div class="sp-filters">
+            <div><label class="rvt-label" for="q">Find a course</label><input class="rvt-text-input" type="text" id="q" placeholder="BUS-K 201 or capstone"></div>
+            <div><label class="rvt-label" for="cshow">Show</label><select class="rvt-select" id="cshow"><option value="">All flagged courses</option><option value="out">Excluded only</option></select></div>
+          </div>
+          <p class="sp-help" id="qnote"></p>
+          <div class="sp-scroll" id="crs-box" role="region" tabindex="0" aria-label="Courses"><table class="rvt-table-compact sp-data" id="t-crs"></table></div>
+        </div></div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="groups"><div class="sp-fill">
+          <p class="sp-help">Change how a whole group of courses is rated. Every total updates. Select a heading to sort.</p>
+          <div class="sp-scroll" role="region" tabindex="0" aria-label="Course group ratings"><table class="rvt-table-compact sp-data" id="t-grp"></table></div>
+        </div></div>
+
+        <div class="rvt-tabs__panel sp-pane" data-rvt-tab-panel="about">
+          <p class="rvt-m-top-none">Enrollment comes from the spring 2027 class file: 18,619 classes with students and 335,348 enrollments. Costs are for credits above the 1,000 a month every student already has, at $0.04 a credit. Eight-week classes are paid for two months.</p>
+          <p>Likelihood and credit level were judged from course titles and have not been checked with instructors. Request estimates and average usage are planning assumptions. Today, active premium users average about 68% of their $40 a month and about 19% reach it.</p>
+          <p>The central program is $1 million and must be spent before October 1, 2027. The forecast carries forward the daily rate from November and December, about $2,900, because use was steady then. September and October are left out of the forecast, because the tool has since been changed to prevent spending at that level.</p>
+          <p>January is set to open 35% above that rate for the first 30 days of the semester, about how far October ran above November. No increase is expected in August or September, which return to the November rate once classes start. Winter break is set to half the settled rate for faculty and staff and a fifth for students. Summer is set to 80% and 40%. Those cuts are judgments. The forecast does not allow for the end of the Codex promotion in January. A smaller monthly amount lowers spend less than proportionally, because most people use less than $40. The split between groups uses the reported distribution by population for proportions only, with student hourly counted as students and regular hourly as staff.</p>
+          <p id="cen-share"></p>
+          <p>Classroom funding is a separate $800,000. Classroom requests are paid first. What they leave can cover a central shortfall, and central money that nobody will need goes to classrooms.</p>
+          <p>Approved students are assumed to use their whole central amount first. If that amount shrinks or ends before June, the difference moves to classroom spend.</p>
+          <p>The file has no student IDs, so shared students are estimated. Rare assumes other classes are spread across IU. Sometimes assumes 60% are in the same department, and Often assumes 90% with a fuller schedule.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="rvt-footer-base rvt-footer-base--light">
+  <div>
+    <div class="rvt-footer-base__inner">
+      <div class="rvt-footer-base__logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 34" width="20" height="24" aria-hidden="true"><path d="M-3.34344e-05 4.70897H8.83308V7.174H7.1897V21.1426H10.6134V2.72321H8.83308V0.121224H18.214V2.65476H16.2283V21.1426H19.7889V7.174H18.214V4.64047H27.0471V7.174H25.0614V23.6761L21.7746 26.8944H16.2967V30.455H18.214V33.8787H8.76463V30.592H10.6819V26.8259H5.20403L1.91726 23.6077V7.174H-3.34344e-05V4.70897Z" fill="currentColor"></path></svg>
+      </div>
+      <ul class="rvt-footer-base__list">
+        <li class="rvt-footer-base__item"><a class="rvt-footer-base__link" href="https://accessibility.iu.edu/assistance/">Accessibility</a></li>
+        <li class="rvt-footer-base__item"><a class="rvt-footer-base__link" href="https://www.iu.edu/college-scorecard.html">College Scorecard</a></li>
+        <li class="rvt-footer-base__item"><a class="rvt-footer-base__link" href="https://www.iu.edu/copyright/index.html">Copyright</a> &copy; 2026 The Trustees of <a class="rvt-footer-base__link" href="https://www.iu.edu">Indiana University</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</div>
+<div class="sp-tip" id="tip" hidden></div>
+
+<script src="rivet.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
