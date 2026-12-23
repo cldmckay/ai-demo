@@ -10,20 +10,23 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
 /* Monthly amounts per student for Low, Medium and High. */
 const PLANS = [[5, 15, 30], [10, 25, 50], [20, 50, 100], [30, 75, 150], [40, 100, 200]];
 /* Chance that a High, Medium or Low likelihood class asks, in percent. */
-const ESTIMATES = { cautious: [30, 8, 2], expected: [50, 20, 5], high: [75, 40, 15] };
+const ESTIMATES = { cautious: [30, 8, 2], expected: [50, 25, 10], high: [75, 40, 15] };
+/* Every rated course asks. Used for maximums, not offered as an estimate. */
+ESTIMATES.all = [100, 100, 100];
 /* How often students share approved classes: classes per student, and percent of
    their other classes taken in the same department. */
 const OVERLAPS = { rare: [4.5, 0], some: [4.5, 60], common: [5.5, 90] };
 const EIGHT_WEEK_MONTHS = 2, MOST = 1000;
 
 const DEFAULTS = {
-  v: 3, plan: 1, custom: null, estimate: 'expected', usage: 85, offset: 0,
+  v: 3, plan: 1, best: null, estimate: 'expected', usage: 85, offset: 0,
   multi: false, overlap: 'some', target: 800000,
   out: ['BUS-X 201|AI Skills in Business'], groups: {},
   /* Central credits for all users: program total, spend since September 1 and the date of that figure. */
   cen: { fs: 40, st: 40, fsEnd: 9, stEnd: 9, makeup: true, give: true, jan: 35, total: 1000000, spent: 461393, asOf: '2026-12-23' }
 };
-const amounts = S => S.plan === 'custom' && S.custom ? S.custom : PLANS[S.plan];
+/* 'best' is the optimized set, recalculated by the page whenever a setting changes. */
+const amounts = S => S.plan === 'best' ? S.best || PLANS[1] : PLANS[S.plan];
 
 /* ---------- central credits for all users ---------- */
 /* Reported use by population, for proportions only. Hourly workers sit with the group they belong to. */
@@ -66,7 +69,8 @@ function central(S, classSpend) {
     days.push([d, m, v.fs, v.st]);
   }
   const need = days.reduce((a, x) => a + x[2] + x[3], 0), left = Math.max(0, c.total - c.spent), gap = Math.max(0, need - left);
-  const unspent = Math.max(0, S.target - classSpend), moved = c.give ? Math.min(gap, unspent) : 0;
+  const over = S.target - classSpend, unspent = over < S.target * 0.01 ? 0 : over,   // ignore whole-dollar rounding
+     moved = c.give ? Math.min(gap, unspent) : 0;
   const dry = funds => { let sum = 0; for (const x of days) { sum += x[2] + x[3]; if (sum > funds + 0.5) return x[0]; } return null; };
   const months = Array.from({ length: 10 }, () => ({ fs: 0, st: 0, open: 0, left: 0 })), funds = left + moved;
   let sum = 0;
@@ -170,4 +174,4 @@ function optimize(total, target) {
   }
   return best;
 }
-if (typeof module !== 'undefined') module.exports = { DEFAULTS, PLANS, prepare, project, optimize, central, centralShape, shareOf, HISTORY, SETTLED };
+if (typeof module !== 'undefined') module.exports = { ESTIMATES, DEFAULTS, PLANS, prepare, project, optimize, central, centralShape, shareOf, HISTORY, SETTLED };

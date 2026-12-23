@@ -11,13 +11,13 @@ const open = new Set();
 
 /* ---------- settings ---------- */
 const radio = (name, val, label) => `<div class="rvt-radio"><input type="radio" name="${name}" id="${name}-${val}" value="${val}"><label for="${name}-${val}">${label}</label></div>`;
-$('plans').innerHTML = PLANS.map((p, i) => `<div class="sp-opt">${radio('plan', i, trio(p))}<span id="ps-${i}"></span></div>`).join('') + `<div class="sp-opt" id="custom-row" hidden>${radio('plan', 'custom', '')}<span id="ps-custom"></span></div>`;
-$('ests').innerHTML = Object.entries(EST).map(([k, l]) => `<div class="sp-opt">${radio('est', k, l + ' estimate')}<span id="es-${k}"></span></div>`).join('');
+$('plans').innerHTML = PLANS.map((p, i) => `<div class="sp-opt">${radio('plan', i, trio(p))}<span id="ps-${i}"></span></div>`).join('') + `<div class="sp-opt">${radio('plan', 'best', '')}<span id="ps-best"></span></div><p class="sp-help sp-rate" id="best-h"></p>`;
+$('ests').innerHTML = Object.entries(EST).map(([k, l]) => `<div class="sp-opt">${radio('est', k, l + ' estimate')}<span id="es-${k}"></span></div><p class="sp-help sp-rate">${ESTIMATES[k].map((v, i) => `${v}% ${LIK[i].toLowerCase()}`).join(', ')}</p>`).join('');
 $('overs').innerHTML = Object.entries(OVER).map(([k, l]) => `<li>${radio('over', k, l)}</li>`).join('');
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.name === 'plan') S.plan = t.value === 'custom' ? 'custom' : +t.value;
+  if (t.name === 'plan') S.plan = t.value === 'best' ? 'best' : +t.value;
   else if (t.name === 'est') S.estimate = t.value;
   else if (t.name === 'over') S.overlap = t.value;
   else if (t.dataset.course) toggleCourse(t.dataset.course, !t.checked);
@@ -35,18 +35,8 @@ $('pick').addEventListener('click', () => { document.querySelector('[data-rvt-ta
 $('target').addEventListener('input', e => { const v = +e.target.value.replace(/[^\d.]/g, ''); if (v > 0) { S.target = v; update(); } });
 $('target').addEventListener('change', e => { e.target.value = n0(S.target); });
 $('reset').addEventListener('click', () => { const keep = S.cen; S = fresh(); Object.assign(S.cen, { total: keep.total, spent: keep.spent, asOf: keep.asOf }); sync(); update(); });
-$('opt').addEventListener('click', () => {
-  if (!R) return;
-  const o = optimize(R.total, FUND);
-  if (!o) { $('gap').textContent = 'No approved requests to spend on. Check the estimate and excluded courses.'; return; }
-  const same = PLANS.findIndex(p => p.join() === o.price.join());
-  if (same >= 0) { S.custom = null; S.plan = same; } else { S.custom = o.price; S.plan = 'custom'; }
-  sync(); update();
-});
 
 function sync() {
-  $('custom-row').hidden = !S.custom;
-  if (S.custom) document.querySelector('label[for=plan-custom]').textContent = trio(S.custom) + ' (optimized)';
   ['plan-' + S.plan, 'est-' + S.estimate, 'over-' + S.overlap].forEach(id => { $(id).checked = true; });
   $('usage').value = S.usage; $('offset').value = S.offset; $('target').value = n0(S.target);
   [['multi', S.multi], ['makeup', S.cen.makeup], ['give', S.cen.give]].forEach(([id, on]) => { const m = $(id); if (m.switchOn && (m.getAttribute('aria-checked') === 'true') !== on) on ? m.switchOn() : m.switchOff(); });
@@ -61,12 +51,21 @@ function update() {
   if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); }
 }
 
+function estimateSpend(k) {
+  if (k === S.estimate) return R.spend;
+  const r = project(D, Object.assign({}, S, { estimate: k })), o = S.plan === 'best' && optimize(r.total, FUND);
+  return o ? o.spend : r.spend;
+}
 function draw() {
   if (!D) return;
+  /* optimized amounts follow every other setting; central money left over adds to the target */
+  FUND = S.target + central(S, 0).freed;
+  const best = optimize(project(D, S).total, FUND); S.best = best ? best.price : null;
   R = project(D, S);
-  C = central(S, R.spend); FUND = S.target + C.freed;
+  C = central(S, R.spend);
   const d = R.spend - FUND, pct = R.spend / FUND * 100, fund = `${usd(FUND)} available`;
   $('big').textContent = usd(R.spend);
+  $('big-max').textContent = `(Up to ${usd(project(D, Object.assign({}, S, { estimate: 'all' })).spend)} if every course asks)`;
   $('gaugefill').style.width = Math.min(100, pct) + '%';
   $('gauge').setAttribute('aria-label', `${Math.round(pct)}% of available classroom funding`);
   $('gap').textContent = Math.abs(d) <= FUND * 0.01 ? `Uses the ${fund}` : C.moved >= 1 ? `${usd(-d - C.moved)} left over` : `${usd(Math.abs(d))} ${d < 0 ? 'below' : 'above'} the ${fund}`;
@@ -75,8 +74,10 @@ function draw() {
   $('k-uni').textContent = n0(R.unique);
   $('two').textContent = `About ${R.unique ? Math.round((1 - R.dist[0] / R.unique) * 100) : 0}% of approved students are in two or more approved classes.`;
   PLANS.forEach((p, i) => { $('ps-' + i).textContent = usd(R.total(p)); });
-  if (S.custom) $('ps-custom').textContent = usd(R.total(S.custom));
-  Object.keys(EST).forEach(k => { $('es-' + k).textContent = usd(k === S.estimate ? R.spend : project(D, Object.assign({}, S, { estimate: k })).spend); });
+  Object.keys(EST).forEach(k => { $('es-' + k).textContent = usd(estimateSpend(k)); });
+  document.querySelector('label[for=plan-best]').textContent = best ? trio(best.price) : 'Not available';
+  $('ps-best').textContent = best ? usd(best.spend) : ''; $('plan-best').disabled = !best;
+  $('best-h').textContent = best ? `Optimized to use ${usd(FUND)}. Updates when you change other settings.` : 'No courses are asking, so there is nothing to optimize.';
   $('cur-est').textContent = EST[S.estimate] + ' estimate';
   $('cur-multi').textContent = S.multi ? 'Several increases allowed' : 'Highest amount only';
   $('cur-out').textContent = S.out.length ? `${S.out.length} excluded` : 'None excluded';
@@ -100,7 +101,7 @@ function centralSettings() {
   $('fs-v').textContent = '$' + c.fs; $('st-v').textContent = '$' + c.st; $('jan-v').textContent = c.jan + '%';
   $('makeup-h').textContent = c.makeup ? 'Students in approved classes get back whatever the change takes away.' : 'Students in approved classes get only the classroom amount.';
   $('give-h').textContent = c.give ? `${usd(C.unspent)} of classroom money is unspent and can cover a shortfall.` : 'Unspent classroom money stays with classrooms.';
-  $('cen-note').textContent = status()[1] + (Math.abs(moved) >= 1 ? ` The student change ${moved > 0 ? 'adds' : 'removes'} ${usd(Math.abs(moved))} ${moved > 0 ? 'to' : 'from'} classroom spend.` : '');
+  $('cen-note').textContent = status()[1] + (S.plan !== 'best' && Math.abs(moved) >= 1 ? ` The student change ${moved > 0 ? 'adds' : 'removes'} ${usd(Math.abs(moved))} ${moved > 0 ? 'to' : 'from'} classroom spend.` : '');
 }
 const inK = x => x >= 1000 ? '$' + n0(x / 1000) + 'K' : x >= 0.5 ? usd(x) : '';
 const short = d => { const [y, m, n] = d.split('-').map(Number); return `${MON[m - 1].slice(0, 3)}. ${n}, ${y}`.replace('May.', 'May'); };
@@ -153,7 +154,7 @@ document.addEventListener('click', e => {
 });
 
 /* only the visible tab is drawn */
-const VIEWS = { overview, central: centralView, schools, courses, groups, about() {} };
+const VIEWS = { overview, central: centralView, schools, courses, groups, criteria() { amounts(S).forEach((p, t) => { $('cr-' + t).textContent = `(${usd(p)} a month)`; }); }, about() {} };
 function tab() {
   const p = document.querySelector('[data-rvt-tab-panel]:not([hidden])');
   if (D && R && p) { drawn = p.dataset.rvtTabPanel; VIEWS[drawn](); }
@@ -222,18 +223,20 @@ function schools() {
     }
     return html + n.kids.sort(order).map(k => row(k, level + 1)).join('');
   };
-  $('t-sch').innerHTML = `<thead><tr>${th('sch', 'name', 'Campus and school', 'sp-wide', ' rowspan="2"')}${names.map(x => `<th scope="colgroup" colspan="2" class="g">${x}</th>`).join('')}${th('sch', 'cost', 'Spend', 'n g', ' rowspan="2"')}</tr><tr>${names.map((_, c) => th('sch', 'c' + c, 'Classes', 'n g') + th('sch', 's' + c, 'Students', 'n')).join('')}</tr></thead><tbody><tr class="sp-now"><th scope="row">All campuses</th>${cells(total)}</tr>${[...camps.values()].sort(campOrder).map(n => row(n, 0)).join('')}</tbody>`;
+  $('t-sch').innerHTML = `<thead><tr>${th('sch', 'name', 'Campus and school', 'sp-wide', ' rowspan="2"')}${names.map(x => `<th scope="colgroup" colspan="2" class="g">${x}</th>`).join('')}${th('sch', 'cost', 'Spend*', 'n g', ' rowspan="2"')}</tr><tr>${names.map((_, c) => th('sch', 'c' + c, 'Classes', 'n g') + th('sch', 's' + c, 'Students', 'n')).join('')}</tr></thead><tbody><tr class="sp-now"><th scope="row">All campuses</th>${cells(total)}</tr>${[...camps.values()].sort(campOrder).map(n => row(n, 0)).join('')}</tbody>`;
 }
 
 function courses() {
   const q = $('q').value.trim().toLowerCase(), only = $('cshow').value, act = document.activeElement && document.activeElement.dataset.course, box = $('crs-box'), top = box.scrollTop;
   const info = new Map();
   R.rows.forEach(x => { const k = x.r[1] + '|' + x.r[2], c = info.get(k); if (c) c.cost += x.cost; else info.set(k, { x, cost: x.cost }); });
+  /* each course on its own: it asks, is approved, and no student is covered by another class */
+  project(D, Object.assign({}, S, { estimate: 'all', multi: true })).rows.forEach(x => { const c = info.get(x.r[1] + '|' + x.r[2]); c.max = (c.max || 0) + x.cost; });
   const list = COURSES.filter(c => (!q || c.k.toLowerCase().replace('|', ' ').includes(q)) && (!only || S.out.includes(c.k)));
-  const val = (c, k) => { const i = info.get(c.k); return k === 'name' ? c.k : k === 'allow' ? +!S.out.includes(c.k) : k === 'lik' ? 3 - i.x.lik : k === 'tier' ? i.x.tier : k === 'cost' ? i.cost : c[k]; };
+  const val = (c, k) => { const i = info.get(c.k); return k === 'name' ? c.k : k === 'allow' ? +!S.out.includes(c.k) : k === 'lik' ? 3 - i.x.lik : k === 'tier' ? i.x.tier : k === 'cost' ? i.cost : k === 'max' ? i.max : c[k]; };
   list.sort(sorter('crs', val, (a, b) => b.stu - a.stu || a.k.localeCompare(b.k)));
   $('qnote').textContent = `Clear a check box to stop a course from asking. Select a heading to sort. ${n0(list.length)} of ${n0(COURSES.length)} courses shown. Courses with no sign of AI need are left off, because they add no cost.`;
-  $('t-crs').innerHTML = `<thead><tr>${th('crs', 'allow', 'Allow')}${th('crs', 'name', 'Course')}${th('crs', 'lik', 'Likelihood')}${th('crs', 'tier', 'Level')}${th('crs', 'cls', 'Classes', 'n')}${th('crs', 'stu', 'Students', 'n')}${th('crs', 'cost', 'Spend', 'n')}</tr></thead><tbody>${list.map(c => { const i = info.get(c.k), out = S.out.includes(c.k); return `<tr${out ? ' class="off"' : ''}><td><div class="rvt-checkbox rvt-checkbox--sr-only-label"><input type="checkbox" id="crs-${c.i}" data-course="${esc(c.k)}"${out ? '' : ' checked'}><label for="crs-${c.i}">Allow ${esc(c.k.replace('|', ' '))}</label></div></td><th scope="row">${esc(c.code)} <span class="rvt-text-regular">${esc(c.title)}</span></th><td>${LIK[i.x.lik]}</td><td>${TIER[i.x.tier]}</td><td class="n">${n0(c.cls)}</td><td class="n">${n0(c.stu)}</td><td class="n">${out ? 'Excluded' : usd(i.cost)}</td></tr>`; }).join('')}</tbody>`;
+  $('t-crs').innerHTML = `<thead><tr>${th('crs', 'allow', 'Allow')}${th('crs', 'name', 'Course')}${th('crs', 'lik', 'Likelihood')}${th('crs', 'tier', 'Level')}${th('crs', 'cls', 'Classes', 'n')}${th('crs', 'stu', 'Students', 'n')}${th('crs', 'max', 'Maximum', 'n')}${th('crs', 'cost', 'Spend*', 'n')}</tr></thead><tbody>${list.map(c => { const i = info.get(c.k), out = S.out.includes(c.k); return `<tr${out ? ' class="off"' : ''}><td><div class="rvt-checkbox rvt-checkbox--sr-only-label"><input type="checkbox" id="crs-${c.i}" data-course="${esc(c.k)}"${out ? '' : ' checked'}><label for="crs-${c.i}">Allow ${esc(c.k.replace('|', ' '))}</label></div></td><th scope="row">${esc(c.code)} <span class="rvt-text-regular">${esc(c.title)}</span></th><td>${LIK[i.x.lik]}</td><td>${TIER[i.x.tier]}</td><td class="n">${n0(c.cls)}</td><td class="n">${n0(c.stu)}</td><td class="n">${out ? '–' : usd(i.max)}</td><td class="n">${out ? 'Excluded' : usd(i.cost)}</td></tr>`; }).join('')}</tbody>`;
   box.scrollTop = top;
   if (act) { const b = [...document.querySelectorAll('[data-course]')].find(e => e.dataset.course === act); if (b) b.focus({ preventScroll: true }); }
 }
@@ -280,6 +283,7 @@ function start(saved) {
   let s = saved && saved.S;
   if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* none saved */ }
   if (s && s.v === 2) { s.v = 3; if (s.usage === 50) s.usage = DEFAULTS.usage; }   // keep earlier choices, take the new usage default
+  if (s && s.plan === 'custom') s.plan = 'best';
   if (s && s.v === DEFAULTS.v) S = Object.assign(fresh(), s, { cen: Object.assign(fresh().cen, s.cen) });
   if (typeof Rivet !== 'undefined') Rivet.init();
   sync();
